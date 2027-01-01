@@ -11,6 +11,7 @@ use Prometheus\CollectorRegistry;
 use Prometheus\RenderTextFormat;
 use Prometheus\Storage\InMemory;
 use STS\Metrics\Contracts\ShouldReportMetric;
+use STS\Metrics\Drivers\Axiom;
 use STS\Metrics\Drivers\CloudWatch;
 use STS\Metrics\Drivers\InfluxDB;
 use STS\Metrics\Drivers\InfluxDB2;
@@ -52,6 +53,10 @@ class MetricsServiceProvider extends ServiceProvider
             return $this->createCloudWatchDriver($this->app['config']['metrics.backends.cloudwatch']);
         });
 
+        $this->app->singleton(Axiom::class, function () {
+            return new Axiom($this->app['config']['metrics.backends.axiom'] ?? []);
+        });
+
         $this->app->singleton(PostHog::class, function () {
             return $this->createPostHogDriver($this->app['config']['metrics.backends.posthog']);
         });
@@ -76,7 +81,7 @@ class MetricsServiceProvider extends ServiceProvider
      */
     public function provides()
     {
-        return ['metrics', MetricsManager::class, InfluxDB::class, CloudWatch::class];
+        return ['metrics', MetricsManager::class, Axiom::class, InfluxDB::class, CloudWatch::class];
     }
 
     /**
