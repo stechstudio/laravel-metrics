@@ -4,6 +4,7 @@ namespace STS\Metrics;
 
 use Illuminate\Support\Manager;
 use STS\Metrics\Drivers\AbstractDriver;
+use STS\Metrics\Drivers\Axiom;
 use STS\Metrics\Drivers\CloudWatch;
 use STS\Metrics\Drivers\InfluxDB;
 use STS\Metrics\Drivers\LogDriver;
@@ -64,6 +65,11 @@ class MetricsManager extends Manager
     public function createCloudwatchDriver(): CloudWatch
     {
         return $this->container->make(CloudWatch::class);
+    }
+
+    public function createAxiomDriver(): Axiom
+    {
+        return $this->container->make(Axiom::class);
     }
 
     public function createPostHogDriver(): PostHog

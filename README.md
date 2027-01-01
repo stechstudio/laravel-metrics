@@ -4,7 +4,7 @@
 [![Total Downloads](https://img.shields.io/packagist/dt/stechstudio/laravel-metrics.svg?style=flat-square)](https://packagist.org/packages/stechstudio/laravel-metrics)
 [![Software License](https://img.shields.io/badge/license-MIT-brightgreen.svg?style=flat-square)](LICENSE.md)
 
-This package makes it incredibly easy to ship app metrics to backends such as PostHog, InfluxDB or CloudWatch.
+This package makes it incredibly easy to ship app metrics to backends such as Axiom, PostHog, InfluxDB or CloudWatch.
 
 There are two major components: a facade that lets you create metrics on your own, and an event listener to
 automatically send metrics for Laravel events.
@@ -18,6 +18,51 @@ composer require stechstudio/laravel-metrics
 ```
 
 ## Backend configuration
+
+### Axiom
+
+Create an **events** dataset and an API token with ingest access to that dataset.
+The driver uses Laravel's HTTP client directly. No Axiom SDK or collector is required.
+If you previously published `config/metrics.php`, copy the new `backends.axiom` entry into your config.
+
+```dotenv
+METRICS_BACKEND=axiom
+AXIOM_TOKEN=...
+AXIOM_DATASET=product-usage
+AXIOM_REGION=us-east-1.aws.edge.axiom.co
+```
+
+Use your dataset's [edge domain](https://axiom.co/docs/reference/edge-deployments) for
+`AXIOM_REGION` (hostname only, US East 1 by default).
+
+```php
+Metrics::setTags(['app' => config('app.name'), 'environment' => app()->environment()]);
+Metrics::setExtra(fn () => ['company_id' => auth()->user()?->company_id]);
+
+Metrics::create('document.downloaded', 1)
+    ->setTags(['source' => 'search'])
+    ->setExtra(['file_size' => $document->size]);
+```
+
+Each event has a UUID (`event_id`), the original timestamp (`_time`), the metric name
+(`event`), the resolved `user_id` as a string, `namespace`, and optional `value` and `unit`.
+These names are reserved. Other fields are merged at the top level in increasing order
+of precedence from driver tags, driver extra, metric tags and metric extra.
+Null fields are omitted. Zero and false are preserved.
+
+A flush sends a JSON array of up to 10,000 events per POST. The package flushes at PHP
+shutdown and Octane request termination. In long-running workers, call `Metrics::flush()`
+at the end of each job before its user or tenant context changes. Identity and closures
+are evaluated at flush time.
+
+Delivery is best effort. The HTTP request occupies the worker until it completes.
+`AXIOM_CONNECT_TIMEOUT` (default 0.5) and `AXIOM_TIMEOUT` (default 1) set the connection
+and total timeout in seconds per request. Failed or partially rejected batches generate
+a warning and are discarded without retries.
+
+To forward to a trusted collector instead, set `AXIOM_ENDPOINT` to the full URL
+(e.g. `http://127.0.0.1:8687/metrics`). This overrides the region and dataset.
+Unset `AXIOM_TOKEN` for an unauthenticated listener. If set, the token is sent to that endpoint.
 
 ### PostHog
 

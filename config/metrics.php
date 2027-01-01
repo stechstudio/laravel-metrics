@@ -3,6 +3,14 @@
 return [
     'default' => env('METRICS_BACKEND'),
     'backends' => [
+        'axiom' => [
+            'token' => env('AXIOM_TOKEN'),
+            'dataset' => env('AXIOM_DATASET'),
+            'region' => env('AXIOM_REGION', 'us-east-1.aws.edge.axiom.co'),
+            'endpoint' => env('AXIOM_ENDPOINT'),
+            'timeout' => (float) env('AXIOM_TIMEOUT', 1),
+            'connect_timeout' => (float) env('AXIOM_CONNECT_TIMEOUT', 0.5),
+        ],
         'influxdb' => [
             'username' => env('IDB_USERNAME'),
             'password' => env('IDB_PASSWORD'),
