@@ -81,6 +81,31 @@ class PostHogDriverTest extends TestCase
         $this->assertEquals('custom-user-42', $formatted['distinctId']);
     }
 
+    public function testObjectUserIdsAreSentAsStrings()
+    {
+        $this->setupPostHog();
+
+        $uuid = \Illuminate\Support\Str::uuid7();
+        $driver = app(PostHog::class);
+        $metric = new \STS\Metrics\Metric("file_uploaded");
+
+        $driver->resolveUserIdUsing(fn() => $uuid);
+        $this->assertSame($uuid->toString(), $driver->format($metric)['distinctId']);
+
+        $driver->resolveUserIdUsing(fn() => \Illuminate\Support\Str::of('team-1'));
+        $this->assertSame('team-1', $driver->format($metric)['distinctId']);
+    }
+
+    public function testScalarUserIdsAreSentUnchanged()
+    {
+        $this->setupPostHog();
+
+        $driver = app(PostHog::class);
+        $driver->resolveUserIdUsing(fn() => 42);
+
+        $this->assertSame(42, $driver->format(new \STS\Metrics\Metric("file_uploaded"))['distinctId']);
+    }
+
     public function testDefaultUserIdWithoutResolver()
     {
         $driver = new PostHog();

@@ -5,6 +5,7 @@ namespace STS\Metrics\Drivers;
 use Exception;
 use STS\Metrics\Metric;
 use PostHog\PostHog AS PostHogClient;
+use Stringable;
 
 class PostHog extends AbstractDriver
 {
@@ -33,8 +34,11 @@ class PostHog extends AbstractDriver
 
     public function format(Metric $metric): array
     {
+        $userId = $this->getUserId();
+
         return [
-            'distinctId' => $this->getUserId(),
+            // PostHog v4 replaces a non-scalar ID with a random one, so a UUID object has to be sent as a string.
+            'distinctId' => $userId instanceof Stringable ? (string) $userId : $userId,
             'event' => $metric->getName(),
             'properties' => array_merge(
                 $metric->getValue()

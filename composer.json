@@ -23,7 +23,7 @@
         "mockery/mockery": "^1.6",
         "aws/aws-sdk-php": "^3.2",
         "guzzlehttp/guzzle": "^7.5",
-        "posthog/posthog-php": "^3.0",
+        "posthog/posthog-php": "^3.0|^4.0",
         "influxdata/influxdb-client-php": "^3.4",
         "promphp/prometheus_client_php": "^2.10"
     },
